@@ -118,6 +118,13 @@ async function main() {
   await panel.goto(`chrome-extension://${extensionId}/panel.html`);
   await panel.locator('.credit-card').first().waitFor();
 
+  // Check the animated introduction before results replace it.
+  for (const width of [320, 390]) {
+    await panel.setViewportSize({ width, height: 850 });
+    const mascot = await panel.locator('.mascot').boundingBox();
+    assert(mascot && mascot.x + mascot.width <= width + 1, `${width}px mascot exceeds viewport`);
+  }
+
   let wusfCapture;
   await step('WUSF visible credit and selection capture', async () => {
     await fixturePage.goto(`${base}/wusf`);
@@ -212,6 +219,8 @@ async function main() {
 
   await step('paste fallback, repeated submit, and Clear', async () => {
     const input = panel.locator('#article-text');
+    await panel.getByRole('link', { name: 'Paste credits' }).click();
+    assert(await input.evaluate(el => document.activeElement === el));
     await input.fill('By First Writer\nOriginally published by Local Ledger');
     await panel.locator('#context-url').fill('https://example.test/story');
     await panel.getByRole('button', { name: 'Follow the credits' }).click();
@@ -253,10 +262,12 @@ async function main() {
       const bounds = await panel.evaluate(() => ({
         viewport: innerWidth,
         document: document.documentElement.scrollWidth,
-        mascotRight: document.querySelector('.mascot').getBoundingClientRect().right,
+        height: document.documentElement.scrollHeight,
+        cardsEnd: Math.ceil(document.querySelector('#cards').getBoundingClientRect().bottom + scrollY),
       }));
       assert(bounds.document <= width, `${width}px panel scrollWidth ${bounds.document}`);
-      assert(bounds.mascotRight <= width + 1, `${width}px mascot right ${bounds.mascotRight}`);
+      console.log(bounds);
+      assert(bounds.cardsEnd <= 700, `${width}px credits end at ${bounds.cardsEnd}px`);
       await panel.screenshot({ path: path.join(qaRoot, `panel-${width}.png`), fullPage: true });
     }
     return `screenshots: ${path.join(qaRoot, 'panel-320.png')}, ${path.join(qaRoot, 'panel-390.png')}`;

@@ -6,17 +6,13 @@ ByWhom uses Manifest V3 and requires Chrome 116 or later. The original automated
 
 ## Try it locally
 
-Clone the repository or use **Code → Download ZIP** on GitHub and extract it. Use the folder that directly contains `manifest.json`.
+Use desktop Chrome 116 or newer. No terminal, npm or build is needed.
 
-```sh
-git clone https://github.com/agammann/bywhom.git
-```
-
-1. Keep the extension files together. In Chrome, open `chrome://extensions`, turn on **Developer mode**, and choose **Load unpacked**. Select the repository folder containing `manifest.json`.
-2. If the button is hidden, pin **ByWhom** from Chrome's Extensions menu.
-3. Open an ordinary `http://` or `https://` article. Optionally highlight article text, then click the **ByWhom** toolbar button. The side panel opens with any supported page credits and the captured selection.
+1. [Download the source ZIP](https://github.com/agammann/bywhom/archive/refs/heads/main.zip) and extract it. Open the extracted folders until you see `manifest.json` beside `panel.html`. Keep this folder in place.
+2. Open `chrome://extensions`, enable **Developer mode** and click **Load unpacked**. Select that **folder**. Look for an enabled **ByWhom** card. If Chrome cannot find the manifest, check whether you selected the outer folder. On managed devices, follow your administrator’s extension policy.
+3. Pin **ByWhom** from Chrome’s Extensions menu. Open an ordinary `http://` or `https://` article. Optionally highlight article text, then click the **ByWhom** toolbar button. The side panel opens with any supported page credits and the captured selection.
 4. Use **Show evidence** on a claim to see the exact captured line or metadata value and where it came from. Close the evidence dialog with its button or Escape.
-5. For a page that cannot be read, paste the visible credit lines into **Your text bubble** and select **Follow the credits**. The optional URL is context only; it is not fetched and cannot supply a missing credit. **Clear** resets the panel.
+5. For a page that cannot be read, choose **Paste credits** at the top, paste the visible credit lines and select **Follow the credits**. The optional URL is context only; it is not fetched and cannot supply a missing credit. **Clear** resets the panel.
 
 Chrome documents [loading an unpacked extension](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked), [temporary `activeTab` access](https://developer.chrome.com/docs/extensions/develop/concepts/activeTab), and [the side-panel API](https://developer.chrome.com/docs/extensions/reference/api/sidePanel). Chrome controls whether an extension can run on a given page. Chrome internal pages and other restricted pages can fail gracefully into the paste option.
 
@@ -38,7 +34,7 @@ This first capture is bounded and may miss credits embedded in images, canvas, s
 
 ## Developer checks
 
-The extension itself needs no npm package at runtime. For developer checks, use Node.js 24 with npm, as in GitHub Actions. Run these commands from the repository folder. `package.json` and the lockfile pin Playwright 1.65.0.
+The extension itself needs no npm package at runtime. For developer checks, use Node.js 24 with npm, as in GitHub Actions. Run these commands from the repository folder. `package.json` and the lockfile pin Playwright 1.65.1.
 
 ```sh
 npm ci
