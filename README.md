@@ -10,6 +10,17 @@ Use desktop Chrome 116 or newer. No terminal, npm or build is needed.
 
 1. [Download the source ZIP](https://github.com/agammann/bywhom/archive/refs/heads/main.zip) and extract it. Open the extracted folders until you see `manifest.json` beside `panel.html`. Keep this folder in place.
 2. Open `chrome://extensions`, enable **Developer mode** and click **Load unpacked**. Select that **folder**. Look for an enabled **ByWhom** card. If Chrome cannot find the manifest, check whether you selected the outer folder. On managed devices, follow your administrator’s extension policy.
+
+   **Try a fictional article offline.** Open [Lanterns light the moon garden](tests/fixtures/lanterns.txt) in the extracted folder and copy its text. Local files need the paste option. Click the **ByWhom** toolbar button, choose **Paste credits**, paste the text, leave **Page URL** blank and select **Follow the credits**.
+
+   All three cards should say **Explicit credit**. Choose **Show evidence** on each to see the matching **Pasted text** line.
+
+   | Card | Value | Evidence |
+   | --- | --- | --- |
+   | Credited writer | Pippa Quill | By Pippa Quill |
+   | Hosting publication | Lanternleaf Post | Publication: Lanternleaf Post |
+   | Credited originating publication | Moonquill Gazette | Originally published by Moonquill Gazette |
+
 3. Pin **ByWhom** from Chrome’s Extensions menu. Open an ordinary `http://` or `https://` article. Optionally highlight article text, then click the **ByWhom** toolbar button. The side panel opens with any supported page credits and the captured selection.
 4. Use **Show evidence** on a claim to see the exact captured line or metadata value and where it came from. Close the evidence dialog with its button or Escape.
 5. For a page that cannot be read, choose **Paste credits** at the top, paste the visible credit lines and select **Follow the credits**. The optional URL is context only; it is not fetched and cannot supply a missing credit. **Clear** resets the panel.
