@@ -13,6 +13,8 @@ Use desktop Chrome 116 or newer. No terminal, npm or build is needed.
 
    **Try a fictional article offline.** Open [Lanterns light the moon garden](tests/fixtures/lanterns.txt) in the extracted folder and copy its text. Local files need the paste option. Click the **ByWhom** toolbar button, choose **Paste credits**, paste the text, leave **Page URL** blank and select **Follow the credits**.
 
+   <img src="docs/paste-credits.png" width="364" alt="ByWhom side panel header with Paste credits at the top right.">
+
    All three cards should say **Explicit credit**. Choose **Show evidence** on each to see the matching **Pasted text** line.
 
    | Card | Value | Evidence |
