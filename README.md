@@ -14,6 +14,17 @@ Use desktop Chrome 116 or newer. No terminal, npm or build is needed.
 4. Use **Show evidence** on a claim to see the exact captured line or metadata value and where it came from. Close the evidence dialog with its button or Escape.
 5. For a page that cannot be read, choose **Paste credits** at the top, paste the visible credit lines and select **Follow the credits**. The optional URL is context only; it is not fetched and cannot supply a missing credit. **Clear** resets the panel.
 
+**Try a fictional conflict without finding an article**
+
+Open **ByWhom** from the toolbar on this README. Choose **Paste credits**, paste both lines together into **Article text and credits**, leave **Page URL** blank and select **Follow the credits**.
+
+```text
+Originally published by Moonquill Gazette
+Republished from Lanternleaf Post
+```
+
+**Credited originating publication** shows **Conflicting claims**. Choose **Show evidence** to compare the two **Pasted text** lines. The writer and hosting publication stay **Unknown**.
+
 Chrome documents [loading an unpacked extension](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked), [temporary `activeTab` access](https://developer.chrome.com/docs/extensions/develop/concepts/activeTab), and [the side-panel API](https://developer.chrome.com/docs/extensions/reference/api/sidePanel). Chrome controls whether an extension can run on a given page. Chrome internal pages and other restricted pages can fail gracefully into the paste option.
 
 ## What the click reads
