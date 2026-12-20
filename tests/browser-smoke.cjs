@@ -233,6 +233,10 @@ async function main() {
     await panel.getByRole('button', { name: 'Follow the credits' }).click();
     assert.match(await creditCard(panel, 'writer').innerText(), /Second Writer/);
     assert.match(await creditCard(panel, 'origin').innerText(), /Unknown/);
+    await input.fill('By Ana Rivera, PhD\nPublished by Lanternleaf Post');
+    await panel.getByRole('button', { name: 'Follow the credits' }).click();
+    assert.equal(await creditCard(panel, 'writer').locator('.card-value').innerText(), 'Ana Rivera');
+    assert.equal(await creditCard(panel, 'host').locator('.card-value').innerText(), 'Lanternleaf Post');
     await panel.getByRole('button', { name: 'Clear' }).click();
     assert.equal(await input.inputValue(), '');
     assert.equal(await panel.locator('#context-url').inputValue(), '');

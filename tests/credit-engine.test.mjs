@@ -126,6 +126,28 @@ test('illustrators, page editors, mastheads and bare author cards are not writer
   assert.equal(extractPasted('Jane Doe\nSenior reporter\nHarbor Daily').writer.status, 'unknown');
 });
 
+test('pasted credentials and a colonless publisher preserve the exact evidence', () => {
+  const result = extractPasted('By Ana Rivera, PhD\nPublished by Lanternleaf Post');
+  assert.deepEqual(names(result.writer), ['Ana Rivera']);
+  assert.deepEqual(names(result.host), ['Lanternleaf Post']);
+  assert.equal(result.origin.status, 'unknown');
+  assert.equal(result.writer.evidence[0].evidence, 'By Ana Rivera, PhD');
+  assert.equal(result.host.evidence[0].evidence, 'Published by Lanternleaf Post');
+  assert.equal(result.host.evidence[0].line, 2);
+  for (const input of textInputs('By Ana Rivera, Ph.D., Alex Kim and Jo Lee')) {
+    assert.deepEqual(names(input.writer), ['Ana Rivera', 'Alex Kim', 'Jo Lee']);
+  }
+});
+
+test('colonless publication credits require an explicit newsroom name', () => {
+  for (const line of ['Published by Friday', 'Published by mistake in the Post',
+    'Publication Lanternleaf Post', 'Originally published by Lanternleaf Post']) {
+    assert.equal(extractPasted(line).host.status, 'unknown', line);
+  }
+  assert.deepEqual(names(extractPasted('Published by: The Beacon').host), ['The Beacon']);
+  assert.equal(extractPasted('Published by Lanternleaf Post\nPublication: Harbor Daily').host.status, 'conflict');
+});
+
 test('a single byline can name multiple people or an organization', () => {
   const multiple = extractPasted('By Jane Doe and Alex Kim\nPublished by: Harbor Daily');
   assert.equal(multiple.writer.status, 'credited');

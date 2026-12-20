@@ -69,6 +69,9 @@ function writerNames(value, bareBy = false) {
 }
 
 function splitWriterList(value) {
+  // A comma before a doctoral credential is not a coauthor separator.
+  // Keep the original wording in the evidence record.
+  value = value.replace(/,\s*Ph\.?D\.?(?=\s*(?:$|[,;&]|\band\b))/gi, '');
   const parts = value.split(/\s*(?:,\s*(?:and\s+)?|\s+and\s+|\s+&\s+|\s*;\s*)/i);
   const names = parts.map(cleanName);
   return names.every(Boolean) ? names : [];
@@ -133,6 +136,16 @@ function parseLine(claims, raw, location, source) {
   const writer = line.match(/^(by|written by|reported by|story by|author)\s*:?\s+(.+)$/i);
   if (writer) {
     addClaim(claims, 'writer', writer[2], raw, location, source, writer[1].toLowerCase() === 'by');
+    return;
+  }
+
+  // Without a colon, require a publication name with a familiar newsroom ending.
+  const publisher = line.match(/^Published by\s+([^\s:].*)$/i);
+  if (publisher) {
+    const name = cleanName(publisher[1]);
+    if (name && looksLikeBareByline(name) && new RegExp(`\\s${NEWSROOM_ENDING}$`, 'i').test(name)) {
+      addClaim(claims, 'host', name, raw, location, source);
+    }
     return;
   }
 
