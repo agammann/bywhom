@@ -2,6 +2,8 @@
 
 ByWhom is a local, click-to-read credit detective for article pages. Click its toolbar button while viewing an article. Its side panel shows the credited writer, hosting publication, and credited originating publication, with each supported claim tied to an exact page line or metadata value. Missing credit stays **Unknown**; differing claims stay **Conflicting claims**. You can also paste credit lines into the panel when page reading is unavailable.
 
+**[Trace an article’s credits](https://project-demos.alx21.chatgpt.site/bywhom/)** · [Demo source](https://github.com/agammann/bywhom/blob/main/docs/try-it.html)
+
 **Who wrote [Lanterns light the moon garden](tests/fixtures/lanterns.txt)?** ByWhom credits **Pippa Quill** as the writer. The fictional article appears on **Lanternleaf Post** and names **Moonquill Gazette** as the original publisher.
 
 ByWhom uses Manifest V3 and requires Chrome 116 or later. The original automated browser checks used Chromium 151.0.7922.34. A November 4, 2026 follow-up passed the capture, panel and extension-action checks on Edge 156 in an isolated profile. Earlier Chrome versions have not been individually tested. A byline or metadata field records a stated credit. Verifying identity, ownership, accuracy, or the first publisher requires independent evidence.

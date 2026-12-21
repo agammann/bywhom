@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+<!-- MIT License
+
+Copyright (c) 2026 ByWhom contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>ByWhom · Article credits</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0 auto;padding:0 5%;max-width:1260px;background:#f7f8f5;color:#172032;font:16px/1.5 Arial,sans-serif;--blue:#2445cc;--rule:#d0d6db}
+header,nav,.bar,footer,.tools {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header {height:80px;border-bottom:1px solid var(--rule)}
+.logo {font-size:30px;letter-spacing:-1.7px}
+.logo b {font-weight:900}
+.logo span,a {color:var(--blue)}
+nav {gap:22px}
+button,a,.label,footer {font:600 14px/1.4 Arial,sans-serif}
+a {text-transform:none;letter-spacing:0;text-underline-offset:4px}
+button {cursor:pointer;border:1px solid #bcc5cd;border-radius:7px;background:white;color:inherit;padding:10px 14px}
+button:disabled {opacity:.55;cursor:default}
+button:enabled:hover,a:hover {color:#162caa;background:#e6ebff}
+:focus-visible {outline:3px solid #425cfd;outline-offset:3px}
+h1 {font:normal clamp(36px,4.6vw,62px)/1.08 Georgia,serif;letter-spacing:-.045em;margin:40px 0 10px}
+p {margin:0;color:#535f70}
+main {display:grid;grid-template-columns:1.04fr 1fr;gap:6%;margin:34px 0}
+section {min-width:0}
+.label,.bar {letter-spacing:1.3px;text-transform:uppercase;font-weight:bold;color:#4d5969;font-size:14px}
+.bar {margin-bottom:13px;min-height:24px}
+.bar span {font-weight:500;text-transform:none;letter-spacing:0}
+.paper {border:1px solid var(--rule);border-radius:12px;background:white;overflow:hidden;box-shadow:0 4px 10px #17203208}
+.paper:focus-within {border-color:var(--blue);box-shadow:0 0 0 2px #bbc6ff}
+svg {display:block}
+textarea {display:block;width:100%;height:280px;resize:vertical;border:none;outline:none!important;font:19px/1.5 Georgia,serif;color:#1e2534;padding:20px;background:none}
+.tools {justify-content:start;gap:8px;margin:16px 0 0}
+.tools button {color:var(--blue);border-color:#b8c3e9}
+#credits {border-top:2px solid #1a2436}
+article {border-bottom:1px solid var(--rule);padding:20px 0 22px;display:grid;grid-template-columns:42px minmax(0,1fr);gap:16px}
+article svg {background:#e5eaff;stroke:var(--blue);width:42px;padding:9px;border-radius:50%}
+h2 {margin:0;color:#505d71;font:bold 15px/1.4 Arial,sans-serif}
+strong {display:block;font-size:clamp(22px,2vw,29px);letter-spacing:-.03em;margin:4px 0 9px;line-height:1.25;overflow-wrap:anywhere}
+.unknown strong {color:#626b7a;font-weight:400}
+.conflict strong {color:#943609}
+.evidence {display:flex;align-items:baseline;gap:10px;margin-top:7px}
+.evidence button {font-size:14px;background:#e5eaff;color:#1938b7;border:none;padding:5px 8px;flex:none}
+.evidence button:hover {background:#c6d2ff}
+q {white-space:pre-wrap;overflow-wrap:anywhere;font:17px/1.35 Georgia,serif}
+footer {border-top:1px solid var(--rule);padding:20px 0 36px;font-weight:400;color:#505c69}
+#notice {color:#943609;font-size:16px;letter-spacing:0;text-transform:none}
+@media(max-width:950px) {
+ main {gap:3%}
+ article {gap:10px}
+ textarea {height:300px}
+}
+@media(max-width:780px) {
+ body {padding:0 4.5%}
+ header {height:60px}
+ .logo {font-size:25px}
+ nav {gap:13px}
+ h1 {margin:14px 0 5px;font-size:clamp(29px,8vw,38px)}
+ main {display:block;margin:12px 0}
+ .bar {margin-bottom:6px}
+ .paper svg {height:69px;width:100%}
+ textarea {padding:9px 12px;font-size:16px;line-height:1.25;height:179px}
+ main:has(.conflict) textarea {height:199px}
+ .tools {margin:9px 0 11px}
+ button {padding:8px 10px}
+ article {padding:8px 0;grid-template-columns:32px minmax(0,1fr)}
+ article svg {width:32px;padding:6px}
+ strong {font-size:21px;margin:2px 0 4px}
+ .evidence {gap:6px;margin-top:3px}
+ q {font-size:16px;letter-spacing:-.2px}
+}
+</style>
+<header>
+ <div class="logo">By<b>Whom</b><span>?</span></div>
+ <nav><a href="https://github.com/agammann/bywhom">GitHub</a><button id="reset">Reset</button></nav>
+</header>
+<h1>Who gets the credit?</h1>
+<p>Edit the article or select an evidence line.</p>
+<main>
+ <section>
+  <div class="bar"><label for="text">Article text</label><a href="https://github.com/agammann/bywhom/blob/3c6bb5a0a46780dd53f5e3829b133b9085eed82d/tests/fixtures/lanterns.txt">Fictional sample</a></div>
+  <div class="paper">
+   <svg viewBox="0 0 500 146" width="100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+     <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#12215a"/><stop offset="1" stop-color="#657bff"/></linearGradient>
+     <g id="lamp">
+      <path d="M0-130V-30M0 27v21" stroke="#0e1b48" stroke-width="2"/>
+      <rect x="-12" y="-33" width="24" height="66" rx="2" fill="#101c44"/>
+      <ellipse rx="25" ry="28" fill="#ffbd49"/>
+      <ellipse rx="15" ry="28" fill="#ffe184"/>
+      <ellipse rx="7" ry="28" fill="#fff5be"/>
+      <path d="M-22-14h44M-25 0h50M-22 14h44" stroke="#d88c35"/>
+      <path d="M0 37l-4 15h8Z" fill="#ffbc42"/>
+     </g>
+     <g id="sprig" fill="#0e1c45">
+      <path d="M0 0Q-3-45 10-96M2-38Q-30-49-30-75Q-8-69 2-38M1-17Q32-30 30-57Q6-49 1-17M6-65Q39-79 30-97Q14-94 6-65" stroke="#0e1c45" stroke-width="3"/>
+     </g>
+     <path id="star" d="M0-8Q0 0 6 0Q0 0 0 8Q0 0-6 0Q0 0 0-8" fill="#fff6ce"/>
+    </defs>
+    <path fill="url(#sky)" d="M0 0h500v146H0z"/>
+    <circle cx="305" cy="65" r="44" fill="#fff4c3"/>
+    <path fill="#435bc5" d="M0 83Q80 45 233 116Q335 43 500 90V146H0"/>
+    <path fill="#263d94" d="M0 130Q182 45 329 124Q412 66 500 82V146H0"/>
+    <use href="#star" x="130" y="44"/><use href="#star" x="223" y="32"/><use href="#star" x="365" y="58"/>
+    <use href="#star" x="165" y="93"/><use href="#star" x="468" y="28"/><use href="#star" x="81" y="102"/>
+    <use href="#lamp" transform="translate(81 39) scale(1.1)"/><use href="#lamp" transform="translate(192 66) scale(.7)"/>
+    <use href="#lamp" transform="translate(410 35) scale(1.25)"/>
+    <path d="M0 75Q90 169 229 128T500 90V146H0" fill="#0e1c45"/>
+    <use href="#sprig" transform="translate(55 145) rotate(-25)"/><use href="#sprig" transform="translate(96 165) rotate(32) scale(.8)"/>
+    <use href="#sprig" transform="translate(290 156) rotate(-44) scale(.81)"/><use href="#sprig" transform="translate(347 165) rotate(19) scale(.95)"/>
+    <use href="#sprig" transform="translate(439 125) rotate(25)"/>
+   </svg>
+   <textarea id="text" spellcheck="false" autocomplete="off" aria-describedby="notice">Lanterns light the moon garden
+By Pippa Quill
+Publication: Lanternleaf Post
+Originally published by Moonquill Gazette
+
+Every evening in the fictional town of Glowbend, gardeners hang paper stars to guide the moths home.
+</textarea>
+  </div>
+  <div class="tools"><button id="remove">Remove origin</button><button id="add">Add rival claim</button></div>
+ </section>
+ <section>
+  <div class="bar">Credits <span id="notice" role="status"></span></div>
+  <div id="credits" aria-live="polite" aria-atomic="true"></div>
+ </section>
+</main>
+<footer><span>Local paste mode only. Credits reflect stated claims and don’t verify identity or ownership.</span>
+<a href="https://github.com/agammann/bywhom/blob/3c6bb5a0a46780dd53f5e3829b133b9085eed82d/credit-engine.mjs">Credit parser</a></footer>
+<script>
+'use strict';
+// Paste path from credit-engine.mjs, with unused metadata and capture functions omitted.
+// ByWhom's credit engine is deliberately local and literal. A URL or page title
+// supplies context to the UI, but neither is evidence of a publication credit.
+
+const MAX_PASTE_LENGTH = 60_000;
+const MAX_LINE_LENGTH = 500;
+const MAX_NAME_LENGTH = 120;
+const FIELDS = ['writer', 'host', 'origin'];
+const NEWSROOM_ENDING = '(?:News|Press|Times|Post|Wire|Daily|Network|Media|Service|Agency|Tribune|Journal|Chronicle|Gazette|Herald)';
+
+function safeUrl(value) {
+  if (typeof value !== 'string') return null;
+  const candidate = value.trim();
+  if (!/^https?:\/\//i.test(candidate) || candidate.length > 2048 || /[\s\\<>"'\u0000-\u001f\u007f]/.test(candidate)) return null;
+  try {
+    const url = new URL(candidate);
+    if (!['http:', 'https:'].includes(url.protocol) || !url.hostname || url.username || url.password) return null;
+    return url.href;
+  } catch {
+    return null;
+  }
+}
+
+function linksIn(value) {
+  const links = [];
+  for (const match of value.matchAll(/https?:\/\/[^\s<>"']+/gi)) {
+    const candidate = match[0].replace(/[),.;!?]+$/, '');
+    const url = safeUrl(candidate);
+    if (url && !links.includes(url)) links.push(url);
+  }
+  return links;
+}
+
+function cleanName(value) {
+  if (typeof value !== 'string') return null;
+  const name = value
+    .replace(/\s*\(?https?:\/\/[^\s<>"']+\)?/gi, '')
+    .replace(/^[\s:–—-]+|[\s,.;:–—-]+$/g, '')
+    .trim();
+  if (!name || name.length > MAX_NAME_LENGTH || name.split(/\s+/).length > 16) return null;
+  if (/[<>\r\n\u0000-\u001f\u007f]|\b(?:javascript|data|vbscript):/i.test(name)) return null;
+  if (!/[\p{L}\p{N}]/u.test(name)) return null;
+  return name;
+}
+
+function looksLikeBareByline(name) {
+  // "By" also starts ordinary prose. Without a more explicit writer label,
+  // accept only name-shaped words, initials and conventional name particles.
+  // Unicode letters/marks and uncased scripts are intentional; this is not an
+  // English-only or two-word-name rule. Uncertain text stays unknown.
+  const words = name.normalize('NFC').split(/\s+/);
+  const particle = /^(?:al|ap|ben|bin|bint|da|de|del|della|den|der|di|dos|du|el|ibn|la|le|van|von|zu|zur|of|the)$/;
+  const nameWord = /^(?:[\p{Lu}\p{Lt}\p{Lo}][\p{L}\p{M}'’\-‐‑]*\.?|(?:[\p{Lu}\p{Lt}]\.)+|[dlo]['’][\p{Lu}\p{Lt}][\p{L}\p{M}]*|(?:al|el)-[\p{Lu}\p{Lt}][\p{L}\p{M}]*)$/u;
+  // A short time expression can have exactly the same capitalization as a
+  // name. It is not sufficient evidence of authorship on its own.
+  if (/^(?:(?:this|next|last)\s+)?(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|tomorrow|yesterday|today|tonight|noon|midnight|dawn|dusk)(?:\s+(?:morning|afternoon|evening|night))?$/i.test(name)) return false;
+  return words.some(word => nameWord.test(word))
+    && words.every(word => nameWord.test(word) || particle.test(word));
+}
+
+function writerNames(value, bareBy = false) {
+  let byline = value.trim();
+  // A separated newsroom affiliation identifies neither a second author nor an origin.
+  byline = byline.replace(/\s+[-–—]\s+[^\n<>]+$/, '');
+  byline = byline.replace(new RegExp(`,\\s*[^,\\n<>]{1,80}\\b${NEWSROOM_ENDING}$`, 'i'), '');
+  byline = byline.replace(new RegExp(`\\s+(?:of|for)\\s+[^\\n<>]{1,80}\\b${NEWSROOM_ENDING}$`, 'i'), '');
+  byline = byline.replace(/,\s*(?:(?:senior|staff|contributing|freelance|associate)\s+)?(?:reporter|journalist|writer)\b.*$/i, '');
+  const names = splitWriterList(byline);
+  return bareBy && !names.every(looksLikeBareByline) ? [] : names;
+}
+
+function splitWriterList(value) {
+  // A comma before a doctoral credential is not a coauthor separator.
+  // Keep the original wording in the evidence record.
+  value = value.replace(/,\s*Ph\.?D\.?(?=\s*(?:$|[,;&]|\band\b))/gi, '');
+  const parts = value.split(/\s*(?:,\s*(?:and\s+)?|\s+and\s+|\s+&\s+|\s*;\s*)/i);
+  const names = parts.map(cleanName);
+  return names.every(Boolean) ? names : [];
+}
+
+function makeRecord(name, raw, location, source) {
+  const record = {
+    name,
+    evidence: raw,
+    where: location.where,
+    source,
+    links: linksIn(raw),
+  };
+  if (Number.isSafeInteger(location.line) && location.line > 0) record.line = location.line;
+  return record;
+}
+
+function addClaim(claims, field, value, raw, location, source, bareBy = false) {
+  const names = field === 'writer' ? writerNames(value, bareBy) : [cleanName(value)];
+  if (!names.length || names.some(name => !name)) return false;
+  const evidence = names.map(name => makeRecord(name, raw, location, source));
+  claims[field].push({names, evidence, source});
+  return true;
+}
+
+function parseLine(claims, raw, location, source) {
+  if (typeof raw !== 'string' || !raw.trim() || raw.length > MAX_LINE_LENGTH) return;
+  const line = raw.trim();
+
+  const inline = line.match(/^([^|<>.!?]{1,80}?)\s*\|\s*(By|Written by|Reported by|Story by)\s*:?[ \t]+(.+)$/i);
+  if (inline) {
+    if (addClaim(claims, 'writer', inline[3], raw, location, source, inline[2].toLowerCase() === 'by')) {
+      addClaim(claims, 'host', inline[1], raw, location, source);
+    }
+    return;
+  }
+
+  const republication = line.match(/^This (?:article|story|piece) (?:is|was) republished from (.+?) under a Creative Commons licen[cs]e\.(?: Read the original article\.)?$/i);
+  if (republication) {
+    addClaim(claims, 'origin', republication[1], raw, location, source);
+    return;
+  }
+
+  const writer = line.match(/^(by|written by|reported by|story by|author)\s*:?\s+(.+)$/i);
+  if (writer) {
+    addClaim(claims, 'writer', writer[2], raw, location, source, writer[1].toLowerCase() === 'by');
+    return;
+  }
+
+  // Without a colon, require a publication name with a familiar newsroom ending.
+  const publisher = line.match(/^Published by\s+([^\s:].*)$/i);
+  if (publisher) {
+    const name = cleanName(publisher[1]);
+    if (name && looksLikeBareByline(name) && new RegExp(`\\s${NEWSROOM_ENDING}$`, 'i').test(name)) {
+      addClaim(claims, 'host', name, raw, location, source);
+    }
+    return;
+  }
+
+  const patterns = [
+    ['host', /^(?:publication|published by|hosting publication)\s*:\s*(.+)$/i],
+    ['origin', /^(?:(?:this (?:article|story|piece) (?:was|is) )?originally published (?:by|in|on)|originating publication|republished (?:from|courtesy of))\s*:?\s+(.+)$/i],
+  ];
+  for (const [field, pattern] of patterns) {
+    const match = line.match(pattern);
+    if (match) {
+      addClaim(claims, field, match[1], raw, location, source);
+      return;
+    }
+  }
+}
+
+function parseText(claims, text, where, source, firstLine = 1) {
+  if (typeof text !== 'string') return;
+  text.split(/\r?\n/).forEach((raw, index) => {
+    parseLine(claims, raw, {where, line: firstLine + index}, source);
+  });
+}
+
+function nameSet(claim) {
+  return [...new Set(claim.names.map(name => name.toLocaleLowerCase().replace(/\s+/g, ' ')))].sort().join('\u0000');
+}
+
+function finalize(claims) {
+  return Object.fromEntries(FIELDS.map(field => {
+    const groups = claims[field];
+    const distinct = new Set(groups.map(nameSet));
+    const status = !groups.length ? 'unknown' : distinct.size > 1 ? 'conflict' : groups.some(group => group.source !== 'metadata') ? 'credited' : 'metadata';
+    return [field, {status, evidence: groups.flatMap(group => group.evidence)}];
+  }));
+}
+
+function emptyClaims() {
+  return {writer: [], host: [], origin: []};
+}
+
+function extractPasted(text) {
+  if (typeof text !== 'string' || !text.trim()) throw new Error('Paste article text with its credit lines first.');
+  if (text.length > MAX_PASTE_LENGTH) throw new Error('Please use 60,000 characters or fewer.');
+  const claims = emptyClaims();
+  parseText(claims, text, 'Pasted text', 'pasted');
+  return finalize(claims);
+}
+
+const $ = id => document.getElementById(id);
+const editor = $('text');
+const sample = editor.value;
+const rival = 'Republished from Lanternleaf Post';
+const labels = ['Credited writer', 'Hosting publication', 'Original publisher'];
+const icons = [
+  'M3 21l3-7L18 2l4 4L10 18zM14 6l4 4M6 14l4 4',
+  'M2 4h20v16H2zM2 9h20M5 6.5h2M6 13h12M6 16h7',
+  'M2 9L12 3l10 6zM5 12v6m7-6v6m7-6v6M2 21h20'
+];
+function element(tag, text) {
+  const el = document.createElement(tag);
+  if (text) el.textContent = text;
+  return el;
+}
+function selectLine(number, raw) {
+  const lines = editor.value.split('\n');
+  const start = lines.slice(0, number - 1).join('\n').length + (number > 1 ? 1 : 0);
+  editor.setSelectionRange(start, start + raw.length);
+  editor.focus();
+}
+function render() {
+  const text = editor.value;
+  const out = $('credits');
+  out.replaceChildren();
+  $('remove').disabled = true;
+  $('add').disabled = true;
+  $('add').textContent = 'Add rival claim';
+  let result;
+  try {
+    result = extractPasted(text);
+    $('notice').textContent = FIELDS.some(f => result[f].status === 'conflict') ? 'Conflicting claims' : '';
+  } catch (err) {
+    $('notice').textContent = err.message;
+    return;
+  }
+  const origins = new Set(result.origin.evidence.map(item => item.line));
+  $('remove').disabled = !origins.size;
+  // Keep the extra evidence next to the existing claim in the article.
+  const lines = text.split('\n');
+  if (!origins.size) $('add').textContent = 'Add origin';
+  $('add').disabled = lines.includes(rival) || text.length + rival.length + 1 > MAX_PASTE_LENGTH;
+  $('add').onclick = () => {
+    lines.splice(result.origin.evidence.at(-1)?.line ?? 0,0,rival);
+    update(lines.join('\n'));
+  };
+  $('remove').onclick = () => update(text.split('\n').filter((_, i) => !origins.has(i + 1)).join('\n'));
+  FIELDS.forEach((field,i) => {
+    const {status, evidence} = result[field];
+    const row = element('article');
+    row.className = status;
+    const icon = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    icon.setAttribute('viewBox','0 0 24 24');
+    icon.setAttribute('aria-hidden','true');
+    icon.setAttribute('fill','none');
+    const path = document.createElementNS(icon.namespaceURI,'path');
+    path.setAttribute('d',icons[i]);
+    path.setAttribute('stroke-width','1.8');
+    path.setAttribute('stroke-linejoin','round');
+    icon.append(path);
+    const body = element('div');
+    const names = [...new Map(evidence.map(e => [e.name.toLowerCase().replace(/\s+/g,' '),e.name])).values()];
+    const value = {unknown:'Unknown', conflict:'Conflicting claims'}[status] || names.join(', ');
+    body.append(element('h2',labels[i]),element('strong',value));
+    if (!evidence.length) body.append(element('p','No explicit credit found.'));
+    for (const [line, raw] of new Map(evidence.map(e => [e.line,e.evidence]))) {
+      const item = element('div');
+      item.className = 'evidence';
+      const button = element('button','Line ' + line);
+      button.onclick = () => selectLine(line,raw);
+      item.append(button,element('q',raw));
+      body.append(item);
+    }
+    row.append(icon,body);
+    out.append(row);
+  });
+}
+function update(text) {
+  editor.value = text;
+  editor.scrollTop = 0;
+  render();
+}
+editor.oninput = render;
+$('reset').onclick = () => {
+  editor.style.removeProperty('height');
+  update(sample);
+};
+render();
+</script>
+</html>
