@@ -203,10 +203,10 @@ function addMetadata(claims, field, entries) {
         ? entry.claimId : Symbol();
       if (!writerGroups.has(claimId)) writerGroups.set(claimId, {names: [], evidence: [], source: 'metadata'});
       const group = writerGroups.get(claimId);
-      group.names.push(...records.map(record => record.name));
+      group.names.push(...names);
       group.evidence.push(...records);
     } else {
-      for (const record of records) claims.host.push({names: [record.name], evidence: [record], source: 'metadata'});
+      claims.host.push({names, evidence: records, source: 'metadata'});
     }
   }
   if (field === 'writer') claims.writer.push(...writerGroups.values());

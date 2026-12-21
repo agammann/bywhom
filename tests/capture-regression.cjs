@@ -29,6 +29,7 @@ const fixture = fs.readFileSync(path.join(__dirname, 'fixtures', 'related-cards.
     for (const [markup, writer, host] of [
       ['<p>Harbor Daily | Reported by: Maya Chen</p>', 'Maya Chen', 'Harbor Daily'],
       ['<p>Story by Jordan Ellis</p>', 'Jordan Ellis', null],
+      ['<p>Author: Maya Chen</p>', 'Maya Chen', null],
     ]) {
       await page.setContent(`<main><article><h1>Local story</h1>${markup}<p>Article body.</p></article></main>`);
       const captured = await page.evaluate(capture);

@@ -205,7 +205,7 @@
     result.visibleLines.push({ text, where, line: lineNumber });
   }
 
-  const creditLine = /(?:^|\|\s*)(?:by|written by|reported by|story by)\s*:?\s+|^\s*(?:(?:hosting|originating)\s+)?publication\s*:\s*\S|^\s*(?:publisher|source publication)\s*:\s*\S|\b(?:originally|first|previously)\s+published\b|\b(?:republished|reprinted|syndicated)\b|\b(?:published|distributed|provided)\s+by\b|\bcourtesy of\b|^\s*source\s*:/i;
+  const creditLine = /^author\s*:\s+|(?:^|\|\s*)(?:by|written by|reported by|story by)\s*:?\s+|^\s*(?:(?:hosting|originating)\s+)?publication\s*:\s*\S|^\s*(?:publisher|source publication)\s*:\s*\S|\b(?:originally|first|previously)\s+published\b|\b(?:republished|reprinted|syndicated)\b|\b(?:published|distributed|provided)\s+by\b|\bcourtesy of\b|^\s*source\s*:/i;
   const explicitSelectors = [
     "[rel~=author]", "[itemprop=author]", "[class*=byline i]", "[id*=byline i]",
     "[class*=author i]", "[id*=author i]", "[class*=republish i]",
