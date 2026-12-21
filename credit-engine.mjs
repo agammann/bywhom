@@ -86,11 +86,11 @@ function metadataWriterNames(value, explicitClaims) {
   const affiliation = value.match(new RegExp(`^(.+?)\\s+[-–—,]\\s+([^,\\n<>]{1,80}\\b${NEWSROOM_ENDING})$`, 'i'));
   if (affiliation) {
     const person = cleanName(affiliation[1]);
-    const rawClaim = value.toLocaleLowerCase().replace(/\s+/g, ' ').trim();
-    const corroborated = explicitClaims.some(claim => claim.source !== 'metadata'
-      && claim.names.some(name => name.toLocaleLowerCase() === person?.toLocaleLowerCase())
-      && claim.evidence.some(item => item.evidence.toLocaleLowerCase().replace(/\s+/g, ' ').trim().endsWith(rawClaim)));
-    if (person && corroborated) return [person];
+    const rawClaim = nameKey(value);
+    const corroborated = person && explicitClaims.some(claim => claim.source !== 'metadata'
+      && claim.names.some(name => nameKey(name) === nameKey(person))
+      && claim.evidence.some(item => nameKey(item.evidence).endsWith(rawClaim)));
+    if (corroborated) return [person];
   }
   return splitWriterList(value);
 }
@@ -118,7 +118,8 @@ function addClaim(claims, field, value, raw, location, source, bareBy = false) {
 function isPublicationDate(value) {
   const month = '(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sept?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\\.?';
   const day = '\\d{1,2}(?:st|nd|rd|th)?';
-  const date = value.trim().replace(/\.$/, '').replace(/\s+/g, ' ');
+  const date = value.trim().replace(/\.$/, '').replace(/\s+/g, ' ')
+    .replace(/^(?:Mon(?:day)?|Tue(?:sday)?|Wed(?:nesday)?|Thu(?:rsday)?|Fri(?:day)?|Sat(?:urday)?|Sun(?:day)?)\.?,? /i, '');
   return /^(?:\d{4}|\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4})$/.test(date)
     || new RegExp(`^(?:${month} ${day}|${day} ${month})(?:,? \\d{4})?$`, 'i').test(date)
     || new RegExp(`^${month} \\d{4}$`, 'i').test(date);
@@ -179,8 +180,12 @@ function parseText(claims, text, where, source, firstLine = 1) {
   });
 }
 
+export function nameKey(value) {
+  return value.normalize('NFC').toLocaleLowerCase().replace(/\s+/g, ' ').trim();
+}
+
 function nameSet(claim) {
-  return [...new Set(claim.names.map(name => name.toLocaleLowerCase().replace(/\s+/g, ' ')))].sort().join('\u0000');
+  return [...new Set(claim.names.map(nameKey))].sort().join('\u0000');
 }
 
 function finalize(claims) {

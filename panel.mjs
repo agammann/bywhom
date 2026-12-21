@@ -1,4 +1,4 @@
-import { analyzeCapture, extractPasted, safeUrl } from './credit-engine.mjs';
+import { analyzeCapture, extractPasted, nameKey, safeUrl } from './credit-engine.mjs';
 
 const $ = (id) => document.getElementById(id);
 const roles = { writer: 'Credited writer', host: 'Hosting publication', origin: 'Credited originating publication' };
@@ -24,7 +24,7 @@ function emptyResult() {
 }
 
 function uniqueNames(evidence) {
-  return [...new Map(evidence.map((item) => [item.name.toLocaleLowerCase(), item.name])).values()];
+  return [...new Map(evidence.map((item) => [nameKey(item.name), item.name])).values()];
 }
 
 function showEvidence(role, trigger) {

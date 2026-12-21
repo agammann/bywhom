@@ -36,6 +36,7 @@ test('Author needs a label colon and publication dates do not supply an origin',
   const prose = 'Author visits the local library on Saturday.';
   const date = 'Originally published on March 1, 2027';
   for (const line of [prose, date, 'This story was originally published on 1 March 2027.',
+    'Originally published on Monday, March 1, 2027', 'Originally published on Mon, 1 March 2027',
     'Originally published on 2027-03-01', 'Originally published on Mar. 1st, 2027.']) {
     for (const result of textInputs(line)) {
       assert.deepEqual(result.writer, {status: 'unknown', evidence: []}, line);
@@ -48,6 +49,20 @@ test('Author needs a label colon and publication dates do not supply an origin',
   assert.equal(result.origin.status, 'credited');
   assert.deepEqual(names(result.origin), ['March Daily']);
   assert.equal(result.origin.evidence[0].line, 4);
+});
+
+test('equivalent Unicode names agree without rewriting evidence', () => {
+  const first = 'By José Mora', second = first.normalize('NFD');
+  const writer = extractPasted(first + '\n' + second).writer;
+  assert.equal(writer.status, 'credited');
+  assert.deepEqual(names(writer), [first.slice(3), second.slice(3)]);
+  const capture = analyzeCapture({
+    visibleLines: [{text: first + ' - Oak Post'}],
+    metadataAuthors: [{name: second.slice(3) + ' - Oak Post'}],
+  });
+  assert.equal(capture.writer.status, 'credited');
+  assert.deepEqual(writer.evidence.map(e => e.evidence), [first, second]);
+  assert.equal(extractPasted(first + '\nBy Jose Mora').writer.status, 'conflict');
 });
 
 test('bare bylines preserve Unicode, initials, particles and multiple authors', () => {
