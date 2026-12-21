@@ -32,6 +32,24 @@ test('ordinary By-prefix prose is not evidence of a writer in any text source', 
   }
 });
 
+test('Author needs a label colon and publication dates do not supply an origin', () => {
+  const prose = 'Author visits the local library on Saturday.';
+  const date = 'Originally published on March 1, 2027';
+  for (const line of [prose, date, 'This story was originally published on 1 March 2027.',
+    'Originally published on 2027-03-01', 'Originally published on Mar. 1st, 2027.']) {
+    for (const result of textInputs(line)) {
+      assert.deepEqual(result.writer, {status: 'unknown', evidence: []}, line);
+      assert.deepEqual(result.origin, {status: 'unknown', evidence: []}, line);
+    }
+  }
+  const result = extractPasted([prose, 'Author: bell hooks', date, 'Originally published on March Daily'].join('\n'));
+  assert.equal(result.writer.status, 'credited');
+  assert.deepEqual(names(result.writer), ['bell hooks']);
+  assert.equal(result.origin.status, 'credited');
+  assert.deepEqual(names(result.origin), ['March Daily']);
+  assert.equal(result.origin.evidence[0].line, 4);
+});
+
 test('bare bylines preserve Unicode, initials, particles and multiple authors', () => {
   for (const [text, expected] of [
     ['By María del Carmen García', ['María del Carmen García']],

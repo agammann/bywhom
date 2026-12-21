@@ -34,7 +34,13 @@
       ? selected.anchorNode
       : selected?.anchorNode?.parentElement;
     const fromEditor = anchor?.closest("input, textarea, select, [contenteditable], form");
-    if (selected && !fromEditor) result.selection = limit(selected.toString(), MAX_SELECTION);
+    if (selected?.rangeCount && !selected.isCollapsed && !fromEditor) {
+      const range = selected.getRangeAt(0);
+      const common = range.commonAncestorContainer;
+      const root = common.nodeType === Node.TEXT_NODE ? common.parentElement : common;
+      const text = limit(selected.toString(), MAX_SELECTION);
+      if (text && isVisible(root)) result.selection = visibleLines(root, text, range).join("\n").trim();
+    }
   } catch (_) {
     // Unusual documents can deny selection access. Other evidence still works.
   }
@@ -146,17 +152,23 @@
     // Metadata is opportunistic. Never let it block visible text capture.
   }
 
-  function isVisible(element) {
+  function isVisible(element, checkAncestors = true) {
     if (!(element instanceof Element)) return false;
     try {
-      for (let current = element; current && current instanceof Element; current = current.parentElement) {
+      for (let current = element; current; current = current.parentElement) {
         if (current.hasAttribute("hidden") || current.hasAttribute("inert") ||
             current.getAttribute("aria-hidden") === "true") return false;
         const style = getComputedStyle(current);
         if (style.display === "none" || style.visibility === "hidden" ||
             style.visibility === "collapse" || style.contentVisibility === "hidden" ||
             Number(style.opacity) === 0) return false;
+        if (style.display !== "contents" && (style.overflowX !== "visible" || style.overflowY !== "visible")) {
+          const box = current.getBoundingClientRect();
+          if (!box.width || !box.height) return false;
+        }
+        if (!checkAncestors) break;
       }
+      if (getComputedStyle(element).display === "contents") return true;
       const boxes = element.getClientRects();
       const width = Math.max(window.innerWidth || 0, document.documentElement.clientWidth || 0);
       for (const box of boxes) {
@@ -164,6 +176,63 @@
       }
     } catch (_) { /* A detached or exotic element is not reliable evidence. */ }
     return false;
+  }
+
+  // innerText and selections can include transparent or clipped descendants.
+  // Keep the browser's original lines and numbering, but require each line to
+  // have a visible source. A hidden duplicate must not veto a visible byline.
+  function visibleLines(root, text, range) {
+    const lines = text.split(/\r?\n/);
+    const normalize = line => line.trim().replace(/\s+/g, " ").toLowerCase();
+    const sources = new Map();
+    let current = "";
+    let hidden = false;
+    let filtered = false;
+    function finishLine() {
+      const key = normalize(current);
+      if (key) {
+        if (!sources.has(key)) sources.set(key, []);
+        sources.get(key).push(!hidden);
+      }
+      current = "";
+      hidden = false;
+    }
+
+    function append(text, excluded = false) {
+      const fragments = text.split(/\r?\n/);
+      for (let i = 0; i < fragments.length; i++) {
+        if (i) finishLine();
+        current += fragments[i];
+        if (excluded && fragments[i].trim()) hidden = filtered = true;
+      }
+    }
+
+    function visit(element) {
+      const style = getComputedStyle(element);
+      if (style.display === "none") return;
+      const block = !["inline", "inline-block", "contents"].includes(style.display);
+      if (block || element.tagName === "BR") finishLine();
+      const excluded = !isVisible(element, false) || blocked(element) || (!range && inRelatedCard(element, root));
+      if (excluded) {
+        append(element.innerText || "", true);
+      } else {
+        for (const child of element.childNodes) {
+          if (range && !range.intersectsNode(child)) continue;
+          if (child.nodeType === Node.ELEMENT_NODE) visit(child);
+          if (child.nodeType === Node.TEXT_NODE) {
+            const start = child === range?.startContainer ? range.startOffset : 0;
+            const end = child === range?.endContainer ? range.endOffset : child.length;
+            const raw = child.data.slice(start, end);
+            append(["normal", "nowrap"].includes(style.whiteSpace) ? raw.replace(/\s+/g, " ") : raw);
+          }
+        }
+      }
+      if (block) finishLine();
+    }
+    visit(root);
+    if (!filtered) return lines;
+    finishLine();
+    return lines.map(line => sources.get(normalize(line))?.shift() ? line : "");
   }
 
   function blocked(element) {
@@ -240,7 +309,7 @@
       if (++checked > 500 || result.visibleLines.length >= MAX_VISIBLE_LINES) break;
       if (blocked(element) || inRelatedCard(element, primary) || !isVisible(element)) continue;
       const text = typeof element.innerText === "string" ? element.innerText : "";
-      const lines = text.split(/\r?\n/);
+      const lines = visibleLines(element, text);
       if (lines.length > 12) continue; // A large author archive or menu is not a credit line.
       for (let index = 0; index < lines.length; index++) {
         addVisibleLine(lines[index], `visible text: ${label(element)}`, index + 1);
@@ -250,30 +319,13 @@
 
   try {
     if (primary && isVisible(primary)) {
-      // innerText omits display:none, but it can still contain text marked
-      // aria-hidden or text from a form. Drop any whole candidate line that
-      // contains such a fragment rather than presenting a mixed false credit.
-      const ignored = new Set();
-      const ignoreSelector = `[aria-hidden="true"], [inert], [hidden], form, nav, [role="navigation"], [role="search"], [contenteditable], ${RELATED_CARD_SELECTOR}`;
-      let ignoredNodes = 0;
-      for (const element of primary.querySelectorAll(ignoreSelector)) {
-        if (++ignoredNodes > 500) break;
-        const raw = (element.innerText || element.textContent || "").slice(0, 3000);
-        for (const fragment of raw.split(/\r?\n/)) {
-          const normalized = clean(fragment).replace(/\s+/g, " ");
-          if (normalized.length >= 3 && normalized.length <= MAX_LINE) ignored.add(normalized);
-        }
-      }
-      const ignoredFragments = [...ignored];
-      const lines = (primary.innerText || "").split(/\r?\n/);
+      const lines = visibleLines(primary, primary.innerText || "");
       // The body fallback has no reliable story boundary; inspect only its
       // early content rather than importing late related-story lists.
       const count = Math.min(lines.length, primary === document.body ? 120 : 5000);
       for (let index = 0; index < count; index++) {
         if (result.visibleLines.length >= MAX_VISIBLE_LINES || remaining < 100) break;
         const line = clean(lines[index]);
-        const normalized = line.replace(/\s+/g, " ");
-        if (ignoredFragments.some((fragment) => normalized.includes(fragment))) continue;
         if (line && line.length <= MAX_LINE && creditLine.test(line)) {
           addVisibleLine(line, `visible text: ${label(primary)}`, index + 1);
         }

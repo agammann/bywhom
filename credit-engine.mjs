@@ -115,6 +115,15 @@ function addClaim(claims, field, value, raw, location, source, bareBy = false) {
   return true;
 }
 
+function isPublicationDate(value) {
+  const month = '(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sept?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\\.?';
+  const day = '\\d{1,2}(?:st|nd|rd|th)?';
+  const date = value.trim().replace(/\.$/, '').replace(/\s+/g, ' ');
+  return /^(?:\d{4}|\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4})$/.test(date)
+    || new RegExp(`^(?:${month} ${day}|${day} ${month})(?:,? \\d{4})?$`, 'i').test(date)
+    || new RegExp(`^${month} \\d{4}$`, 'i').test(date);
+}
+
 function parseLine(claims, raw, location, source) {
   if (typeof raw !== 'string' || !raw.trim() || raw.length > MAX_LINE_LENGTH) return;
   const line = raw.trim();
@@ -133,9 +142,9 @@ function parseLine(claims, raw, location, source) {
     return;
   }
 
-  const writer = line.match(/^(by|written by|reported by|story by|author)\s*:?\s+(.+)$/i);
+  const writer = line.match(/^(?:(by|written by|reported by|story by)\s*:?|author\s*:)\s+(.+)$/i);
   if (writer) {
-    addClaim(claims, 'writer', writer[2], raw, location, source, writer[1].toLowerCase() === 'by');
+    addClaim(claims, 'writer', writer[2], raw, location, source, writer[1]?.toLowerCase() === 'by');
     return;
   }
 
@@ -156,6 +165,7 @@ function parseLine(claims, raw, location, source) {
   for (const [field, pattern] of patterns) {
     const match = line.match(pattern);
     if (match) {
+      if (field === 'origin' && isPublicationDate(match[1])) return;
       addClaim(claims, field, match[1], raw, location, source);
       return;
     }

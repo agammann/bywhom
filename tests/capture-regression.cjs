@@ -41,6 +41,34 @@ const fixture = fs.readFileSync(path.join(__dirname, 'fixtures', 'related-cards.
       if (host) assert.deepEqual(result.host.evidence.map((item) => item.name), [host]);
     }
 
+    for (const markup of [
+      '<p style="opacity:0">By Ghost Writer</p>',
+      '<div style="width:0;height:0;overflow:hidden">By Tiny Writer</div>',
+      '<div style="height:0;overflow:hidden"><p class="byline">By Clipped Writer</p></div>',
+      '<p class="byline">By <span style="opacity:0">Hidden Writer</span></p>',
+      '<div style="opacity:0"><p class="byline">By Ghost Writer</p></div>',
+    ]) {
+      await page.setContent('<article><h1>Story</h1>' + markup + '<p>Local news.</p></article>');
+      await page.evaluate(() => getSelection().selectAllChildren(document.querySelector('article')));
+      const before = await page.content();
+      const captured = await page.evaluate(capture);
+      assert.deepEqual(captured.visibleLines, [], markup);
+      assert.equal(analyzeCapture(captured).writer.status, 'unknown', markup);
+      assert.equal(await page.content(), before);
+    }
+
+    await page.setContent('<p style="opacity:0">By Hidden Writer</p>' +
+      '<pre>By Maya Chen\nOriginally published on March Daily</pre>');
+    const body = analyzeCapture(await page.evaluate(capture));
+    assert.deepEqual(body.writer.evidence.map(item => item.name), ['Maya Chen']);
+    assert.deepEqual(body.origin.evidence.map(item => item.name), ['March Daily']);
+
+    await page.setContent('<main><p style="opacity:0">By Maya Chen</p>' +
+      '<p style="opacity:0.5">By <span style="display:contents">Maya Chen</span></p></main>');
+    const visible = await page.evaluate(capture);
+    assert.deepEqual(visible.visibleLines, [{text: 'By Maya Chen', where: 'visible text: <main>', line: 3}]);
+    assert.deepEqual(analyzeCapture(visible).writer.evidence.map(item => item.name), ['Maya Chen']);
+
     await page.setContent(`<!doctype html><html><head>
       <meta name="author" content="Maya Chen">
       <script type="application/ld+json">{"@context":"https://schema.org","@type":"NewsArticle","author":[{"@type":"Person","name":"Jordan Ellis"},{"@type":"Person","name":"Alex Kim"}]}</script>
