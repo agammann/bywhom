@@ -90,7 +90,7 @@ footer {border-top:1px solid var(--rule);padding:20px 0 36px;font-weight:400;col
  .evidence {gap:6px;margin-top:3px}
  q {font-size:16px;letter-spacing:-.2px}
 }
-</style>
+details input{display:block;max-width:100%;width:100%;font:inherit;padding:8px;border:1px solid currentColor;border-radius:6px;color:inherit;background:transparent}details label{display:block;margin:8px 0}</style>
 <header>
  <div class="logo">By<b>Whom</b><span>?</span></div>
  <nav><a href="https://github.com/agammann/bywhom">GitHub</a><button id="reset">Reset</button></nav>
@@ -138,6 +138,11 @@ Originally published by Moonquill Gazette
 
 Every evening in the fictional town of Glowbend, gardeners hang paper stars to guide the moths home.
 </textarea>
+<details><summary>Edit fictional page metadata</summary>
+<p>Optional named claims are separate from the article text; they do not prove authorship.</p>
+<label>Author metadata<input id="metadata-writer" maxlength="120" autocomplete="off"></label>
+<label>Publication metadata<input id="metadata-host" maxlength="120" autocomplete="off"></label>
+<label>Origin metadata<input id="metadata-origin" maxlength="120" autocomplete="off"></label></details>
   </div>
   <div class="tools"><button id="remove">Remove origin</button><button id="add">Add rival claim</button></div>
  </section>
@@ -375,19 +380,26 @@ function render() {
   let result;
   try {
     result = extractPasted(text);
+    const claims = emptyClaims();
+    parseText(claims,text,'Pasted text','pasted');
+    for(const field of FIELDS) {
+      const value=$('metadata-'+field).value.trim();
+      if(value) addClaim(claims,field,value,field+' metadata: '+value,{where:'Fictional page metadata'},'metadata');
+    }
+    result = finalize(claims);
     $('notice').textContent = FIELDS.some(f => result[f].status === 'conflict') ? 'Conflicting claims' : '';
   } catch (err) {
     $('notice').textContent = err.message;
     return;
   }
-  const origins = new Set(result.origin.evidence.map(item => item.line));
+  const origins = new Set(result.origin.evidence.filter(item=>item.line).map(item => item.line));
   $('remove').disabled = !origins.size;
   // Keep the extra evidence next to the existing claim in the article.
   const lines = text.split('\n');
   if (!origins.size) $('add').textContent = 'Add origin';
   $('add').disabled = lines.includes(rival) || text.length + rival.length + 1 > MAX_PASTE_LENGTH;
   $('add').onclick = () => {
-    lines.splice(result.origin.evidence.at(-1)?.line ?? 0,0,rival);
+    lines.splice([...origins].at(-1) ?? 0,0,rival);
     update(lines.join('\n'));
   };
   $('remove').onclick = () => update(text.split('\n').filter((_, i) => !origins.has(i + 1)).join('\n'));
@@ -409,11 +421,11 @@ function render() {
     const value = {unknown:'Unknown', conflict:'Conflicting claims'}[status] || names.join(', ');
     body.append(element('h2',labels[i]),element('strong',value));
     if (!evidence.length) body.append(element('p','No explicit credit found.'));
-    for (const [line, raw] of new Map(evidence.map(e => [e.line,e.evidence]))) {
+    for (const [line, raw] of evidence.map(e=>[e.line,e.evidence])) {
       const item = element('div');
       item.className = 'evidence';
-      const button = element('button','Line ' + line);
-      button.onclick = () => selectLine(line,raw);
+      const button = line ? element('button','Line ' + line) : element('span','Page metadata');
+      if(line)button.onclick = () => selectLine(line,raw);
       item.append(button,element('q',raw));
       body.append(item);
     }
@@ -427,7 +439,9 @@ function update(text) {
   render();
 }
 editor.oninput = render;
+FIELDS.forEach(field=>$('metadata-'+field).addEventListener('input',render));
 $('reset').onclick = () => {
+  FIELDS.forEach(field=>$('metadata-'+field).value='');
   editor.style.removeProperty('height');
   update(sample);
 };
