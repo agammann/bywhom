@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {analyzeCapture, extractPasted, safeUrl} from '../credit-engine.mjs';
 
@@ -49,6 +50,33 @@ test('Author needs a label colon and publication dates do not supply an origin',
   assert.equal(result.origin.status, 'credited');
   assert.deepEqual(names(result.origin), ['March Daily']);
   assert.equal(result.origin.evidence[0].line, 4);
+});
+
+test('publication timestamps neither supply an origin nor conflict with a real credit', () => {
+  const sample = readFileSync(new URL('./fixtures/lanterns.txt', import.meta.url), 'utf8');
+  const stamp = 'March 1, 2027 at 10:30 AM';
+  for (const date of [stamp, 'Mon, 1 March 2027 at 9:05 p.m.', '2027-03-01 17:30']) {
+    const line = 'Originally published on ' + date;
+    for (const result of textInputs(line)) {
+      assert.deepEqual(result.origin, {status: 'unknown', evidence: []}, line);
+    }
+    assert.deepEqual(textInputs(sample + '\n' + line), textInputs(sample));
+  }
+  for (const publisher of [stamp + ' News', 'The ' + stamp, '10:30 AM Press']) {
+    assert.deepEqual(names(extractPasted('Originally published on ' + publisher).origin), [publisher]);
+  }
+});
+
+test('a comma before Jr. keeps the suffix with its writer', () => {
+  for (const [line, expected] of [
+    ['By Pat Doe, Jr.', ['Pat Doe Jr']],
+    ['By Pat Doe, Jr., Alex Kim', ['Pat Doe Jr', 'Alex Kim']],
+  ]) {
+    for (const result of textInputs(line)) {
+      assert.deepEqual(names(result.writer), expected);
+      assert.equal(result.writer.evidence[0].evidence, line);
+    }
+  }
 });
 
 test('equivalent Unicode names agree without rewriting evidence', () => {

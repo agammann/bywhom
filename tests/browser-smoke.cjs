@@ -26,6 +26,7 @@ function documentPage(title, head, body) {
 }
 
 const fixtures = new Map([
+  ['/demo', fs.readFileSync(path.join(extensionRoot, 'docs', 'try-it.html'), 'utf8')],
   ['/wusf', documentPage('WUSF local fixture', '',
     '<p class="byline">WUSF | By Darius Tahir - KFF Health News</p><p id="selection">Article body selection sentinel.</p>')],
   ['/conflict', documentPage('Conflicting local fixture',
@@ -275,6 +276,24 @@ async function main() {
       await panel.screenshot({ path: path.join(qaRoot, `panel-${width}.png`), fullPage: true });
     }
     return `screenshots: ${path.join(qaRoot, 'panel-320.png')}, ${path.join(qaRoot, 'panel-390.png')}`;
+  });
+
+  await step('demo restores the original credit before adding the rival', async () => {
+    await fixturePage.goto(`${base}/demo`);
+    const origin = fixturePage.locator('article').filter({ hasText: 'Original publisher' });
+    const add = fixturePage.locator('#add');
+    await fixturePage.click('#remove');
+    assert.equal(await add.innerText(), 'Add origin');
+    await add.click();
+    assert.equal(await origin.locator('strong').innerText(), 'Moonquill Gazette');
+    assert.equal(await add.innerText(), 'Add rival claim');
+    assert(await add.isEnabled());
+    await add.click();
+    assert.equal(await origin.locator('strong').innerText(), 'Conflicting claims');
+    assert.deepEqual(await origin.locator('q').allTextContents(), [
+      'Originally published by Moonquill Gazette', 'Republished from Lanternleaf Post',
+    ]);
+    assert(await add.isDisabled());
   });
 
   await step('console and network health', async () => {

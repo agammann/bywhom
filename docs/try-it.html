@@ -230,6 +230,8 @@ function splitWriterList(value) {
   // A comma before a doctoral credential is not a coauthor separator.
   // Keep the original wording in the evidence record.
   value = value.replace(/,\s*Ph\.?D\.?(?=\s*(?:$|[,;&]|\band\b))/gi, '');
+  // Match the same name as "Pat Doe Jr." without swallowing a following coauthor.
+  value = value.replace(/,\s*(Jr\.?)(?=\s*(?:$|[,;&]|\band\b))/g, ' $1');
   const parts = value.split(/\s*(?:,\s*(?:and\s+)?|\s+and\s+|\s+&\s+|\s*;\s*)/i);
   const names = parts.map(cleanName);
   return names.every(Boolean) ? names : [];
@@ -259,7 +261,9 @@ function isPublicationDate(value) {
   const month = '(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sept?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\\.?';
   const day = '\\d{1,2}(?:st|nd|rd|th)?';
   const date = value.trim().replace(/\.$/, '').replace(/\s+/g, ' ')
-    .replace(/^(?:Mon(?:day)?|Tue(?:sday)?|Wed(?:nesday)?|Thu(?:rsday)?|Fri(?:day)?|Sat(?:urday)?|Sun(?:day)?)\.?,? /i, '');
+    .replace(/^(?:Mon(?:day)?|Tue(?:sday)?|Wed(?:nesday)?|Thu(?:rsday)?|Fri(?:day)?|Sat(?:urday)?|Sun(?:day)?)\.?,? /i, '')
+    // The remaining text must still match a whole date below.
+    .replace(/,? (?:at )?(?:(?:0?[1-9]|1[0-2]):[0-5]\d ?[ap]\.?m|(?:[01]?\d|2[0-3]):[0-5]\d)$/i, '');
   return /^(?:\d{4}|\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4})$/.test(date)
     || new RegExp(`^(?:${month} ${day}|${day} ${month})(?:,? \\d{4})?$`, 'i').test(date)
     || new RegExp(`^${month} \\d{4}$`, 'i').test(date);
@@ -352,6 +356,7 @@ function extractPasted(text) {
 const $ = id => document.getElementById(id);
 const editor = $('text');
 const sample = editor.value;
+const original = 'Originally published by Moonquill Gazette';
 const rival = 'Republished from Lanternleaf Post';
 const labels = ['Credited writer', 'Hosting publication', 'Original publisher'];
 const icons = [
@@ -397,9 +402,10 @@ function render() {
   // Keep the extra evidence next to the existing claim in the article.
   const lines = text.split('\n');
   if (!origins.size) $('add').textContent = 'Add origin';
-  $('add').disabled = lines.includes(rival) || text.length + rival.length + 1 > MAX_PASTE_LENGTH;
+  const claim = origins.size ? rival : original;
+  $('add').disabled = lines.includes(claim) || text.length + claim.length + 1 > MAX_PASTE_LENGTH;
   $('add').onclick = () => {
-    lines.splice([...origins].at(-1) ?? 0,0,rival);
+    lines.splice([...origins].at(-1) ?? 0,0,claim);
     update(lines.join('\n'));
   };
   $('remove').onclick = () => update(text.split('\n').filter((_, i) => !origins.has(i + 1)).join('\n'));
